@@ -22,6 +22,8 @@
 	<string>2.0.4</string>
 	<key>CFBundleVersion</key>
 	<string>184</string>
+	<key>VTHomebrewCask</key>
+	<string>anhdd-kuro/tap/viettelex-kuro</string>
 	<key>ComponentInputModeDict</key>
 	<dict>
 		<key>tsInputModeListKey</key>

@@ -6,6 +6,8 @@
 // it is downloaded only when the user picks "Update now" (SelfUpdater below).
 // Apple Translation language packs are downloaded by the system, only when the user
 // requests one in Settings → Suggestions & tools. No telemetry.
+// Everything here targets the upstream repo, so a Homebrew-managed fork build
+// (`AppState.homebrewCask`) never checks, announces or installs through this file.
 
 import Foundation
 import AppKit
@@ -51,8 +53,9 @@ enum UpdateCheck {
     /// refused by ATS), so the weekly check silently did nothing, forever. Now only a
     /// check that actually reached the manifest (`.update`/`.upToDate`) resets the weekly
     /// clock; a failure just backs off `autoCheckRetryInterval` and is logged.
-    static func maybeAutoCheck(bundleIdentifier: String? = Bundle.main.bundleIdentifier) {
-        guard bundleIdentifier == AppState.stableBundleIdentifier,
+    static func maybeAutoCheck(bundleIdentifier: String? = Bundle.main.bundleIdentifier,
+                               homebrewCask: String? = AppState.homebrewCask) {
+        guard homebrewCask == nil, bundleIdentifier == AppState.stableBundleIdentifier,
               AppState.shared.autoUpdateCheck else { return }
         let now = Date().timeIntervalSince1970
         guard shouldAutoCheck(now: now,
@@ -100,8 +103,9 @@ enum UpdateCheck {
     /// The newer version still waiting for the user (weekly check found it, not installed
     /// yet) — nil once the running build has caught up, e.g. after a manual .pkg install,
     /// so nothing keeps advertising a version that is already here.
-    static func outstandingUpdate(pending: String?, current: String) -> String? {
-        guard let pending, isValidVersion(pending), isNewer(pending, than: current) else { return nil }
+    static func outstandingUpdate(pending: String?, current: String,
+                                  homebrewCask: String? = AppState.homebrewCask) -> String? {
+        guard homebrewCask == nil, let pending, isValidVersion(pending), isNewer(pending, than: current) else { return nil }
         return pending
     }
 
@@ -454,8 +458,9 @@ enum UpdateNotifier {
 /// next keystroke; already-open apps may need an input-source flip, same as
 /// any IME restart).
 enum SelfUpdater {
-    static func canInstallUpdate(bundleIdentifier: String?) -> Bool {
-        bundleIdentifier == AppState.stableBundleIdentifier
+    static func canInstallUpdate(bundleIdentifier: String?,
+                                 homebrewCask: String? = AppState.homebrewCask) -> Bool {
+        homebrewCask == nil && bundleIdentifier == AppState.stableBundleIdentifier
     }
 
     /// `onFailure` runs on the main thread when the install did NOT happen (network,
@@ -463,7 +468,7 @@ enum SelfUpdater {
     /// successful install ends in `exit(0)`.
     static func run(version: String, onFailure: (() -> Void)? = nil) {
         guard canInstallUpdate(bundleIdentifier: Bundle.main.bundleIdentifier) else {
-            DebugLog.log("skip self-update: this is not the stable input method bundle")
+            DebugLog.log("skip self-update: not the stable input method bundle, or managed by Homebrew")
             DispatchQueue.main.async { onFailure?() }
             return
         }

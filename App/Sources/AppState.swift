@@ -24,6 +24,13 @@ final class AppState: @unchecked Sendable {
     static let developmentSettingsSuiteName = "com.viettelex.settings.dev"
     static let testSettingsSuiteName = "com.viettelex.settings.tests"
 
+    /// Cask Homebrew phát hành bản này (Info.plist `VTHomebrewCask`). Có giá trị = bản fork chỉ
+    /// cập nhật qua Homebrew: mọi đường kiểm tra / tải của Updater.swift (trỏ về repo gốc) tắt.
+    static let homebrewCask = homebrewCask(info: Bundle.main.infoDictionary)
+    static func homebrewCask(info: [String: Any]?) -> String? {
+        (info?["VTHomebrewCask"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+    }
+
     static var isDevelopmentBuild: Bool {
         Bundle.main.bundleIdentifier == developmentBundleIdentifier
     }

@@ -309,6 +309,7 @@ Chọn “Sửa tự động” để VietTelex xoá mục quyền cũ của ch�
 "Apps" = "Ứng dụng";
 "General" = "Chung";
 "Updates" = "Cập nhật";
+"Copy command" = "Sao chép lệnh";
 "Suggestions next to the cursor" = "Gợi ý cạnh con trỏ";
 "Tools panel hotkey" = "Phím tắt mở bảng Công cụ";
 "Keep VietTelex when macOS auto-switches the input source" = "Giữ VietTelex khi macOS tự đổi bộ gõ";

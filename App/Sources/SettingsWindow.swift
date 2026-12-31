@@ -1739,7 +1739,7 @@ struct GeneralTab: View {
                             .font(.caption).foregroundStyle(.orange)
                     }
                 }
-                UpdateSection()
+                if let cask = AppState.homebrewCask { HomebrewUpdateSection(cask: cask) } else { UpdateSection() }
                 AboutSection()
                 DiagnosticsSection()
             }
@@ -1972,6 +1972,30 @@ struct AboutSection: View {
         done.messageText = summary
         done.runModal()
         exit(0)
+    }
+}
+
+/// Bản phát hành qua Homebrew: không có nút kiểm tra / cài (chúng trỏ về repo gốc), chỉ có lệnh.
+struct HomebrewUpdateSection: View {
+    @EnvironmentObject var model: SettingsModel
+    let cask: String
+
+    static func command(cask: String) -> String { "brew upgrade --cask \(cask)" }
+
+    var body: some View {
+        Section(header: Label(model.loc("Updates"), systemImage: "arrow.triangle.2.circlepath")) {
+            HStack(spacing: 10) {
+                Text(verbatim: Self.command(cask: cask))
+                    .font(.system(.callout, design: .monospaced))
+                    .textSelection(.enabled)
+                Spacer()
+                Button(model.loc("Copy command")) {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(Self.command(cask: cask), forType: .string)
+                }
+            }
+            .id(GeneralTab.updateAnchor)
+        }
     }
 }
 

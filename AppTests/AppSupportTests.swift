@@ -555,13 +555,13 @@ final class AppSupportTests: XCTestCase {
         // Opt-out: returns without touching the throttle timestamp.
         s.autoUpdateCheck = false
         s.lastAutoUpdateCheckAt = 0
-        UpdateCheck.maybeAutoCheck(bundleIdentifier: AppState.stableBundleIdentifier)
+        UpdateCheck.maybeAutoCheck(bundleIdentifier: AppState.stableBundleIdentifier, homebrewCask: nil)
         XCTAssertEqual(s.lastAutoUpdateCheckAt, 0)
         // Opted in but checked recently: throttle holds.
         s.autoUpdateCheck = true
         let now = Date().timeIntervalSince1970
         s.lastAutoUpdateCheckAt = now
-        UpdateCheck.maybeAutoCheck(bundleIdentifier: AppState.stableBundleIdentifier)
+        UpdateCheck.maybeAutoCheck(bundleIdentifier: AppState.stableBundleIdentifier, homebrewCask: nil)
         XCTAssertEqual(s.lastAutoUpdateCheckAt, now)
     }
 
@@ -601,7 +601,7 @@ final class AppSupportTests: XCTestCase {
         s.autoUpdateCheck = true
         s.lastAutoUpdateCheckAt = 0
         s.lastAutoUpdateAttemptAt = 0
-        UpdateCheck.maybeAutoCheck(bundleIdentifier: AppState.stableBundleIdentifier)
+        UpdateCheck.maybeAutoCheck(bundleIdentifier: AppState.stableBundleIdentifier, homebrewCask: nil)
         XCTAssertGreaterThan(s.lastAutoUpdateAttemptAt, 0)          // back-off stamped
         // Let the detached check finish against the stub (both manifest URLs 500).
         for _ in 0..<50 { try? await Task.sleep(nanoseconds: 20_000_000) }
@@ -616,7 +616,7 @@ final class AppSupportTests: XCTestCase {
         s.lastAutoUpdateCheckAt = 0
         s.lastAutoUpdateAttemptAt = 0
 
-        UpdateCheck.maybeAutoCheck(bundleIdentifier: AppState.developmentBundleIdentifier)
+        UpdateCheck.maybeAutoCheck(bundleIdentifier: AppState.developmentBundleIdentifier, homebrewCask: nil)
 
         XCTAssertEqual(s.lastAutoUpdateCheckAt, 0)
         XCTAssertEqual(s.lastAutoUpdateAttemptAt, 0)
@@ -660,12 +660,12 @@ final class AppSupportTests: XCTestCase {
     }
 
     func testOutstandingUpdateHidesOnceInstalled() {
-        XCTAssertEqual(UpdateCheck.outstandingUpdate(pending: "1.8.15", current: "1.7.8"), "1.8.15")
+        XCTAssertEqual(UpdateCheck.outstandingUpdate(pending: "1.8.15", current: "1.7.8", homebrewCask: nil), "1.8.15")
         // Installed manually (pkg/brew) — the stale pending value must not keep nagging.
-        XCTAssertNil(UpdateCheck.outstandingUpdate(pending: "1.8.15", current: "1.8.15"))
-        XCTAssertNil(UpdateCheck.outstandingUpdate(pending: "1.8.15", current: "1.9.0"))
-        XCTAssertNil(UpdateCheck.outstandingUpdate(pending: nil, current: "1.7.8"))
-        XCTAssertNil(UpdateCheck.outstandingUpdate(pending: "9.0/../x", current: "1.7.8"))
+        XCTAssertNil(UpdateCheck.outstandingUpdate(pending: "1.8.15", current: "1.8.15", homebrewCask: nil))
+        XCTAssertNil(UpdateCheck.outstandingUpdate(pending: "1.8.15", current: "1.9.0", homebrewCask: nil))
+        XCTAssertNil(UpdateCheck.outstandingUpdate(pending: nil, current: "1.7.8", homebrewCask: nil))
+        XCTAssertNil(UpdateCheck.outstandingUpdate(pending: "9.0/../x", current: "1.7.8", homebrewCask: nil))
     }
 
     func testReleaseNotesFencesAndInstallSection() {

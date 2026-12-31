@@ -130,7 +130,8 @@ final class OwnBundleIdentityTests: XCTestCase {
     /// mode id — so one shared plist can't carry both identities (measured 24/09/2026).
     /// Pin that the copy never drifts: after mapping the development identity back onto the
     /// shipping one, the two files must be identical except for version numbers
-    /// (bumped on Info.plist only) and the development display name.
+    /// (bumped on Info.plist only), the development display name and the Homebrew cask
+    /// (release only: the Dev build isn't distributed).
     func testDevPlistStaysInSyncWithReleasePlist() throws {
         let res = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
@@ -145,7 +146,7 @@ final class OwnBundleIdentityTests: XCTestCase {
             let d = try XCTUnwrap(plist as? [String: Any])
             var out = d
             for k in ["CFBundleShortVersionString", "CFBundleVersion", "CFBundleName",
-                      "CFBundleDisplayName"] { out.removeValue(forKey: k) }
+                      "CFBundleDisplayName", "VTHomebrewCask"] { out.removeValue(forKey: k) }
             return try XCTUnwrap(stripNames(out) as? [String: Any]) as NSDictionary
         }
         // Display titles differ by design ("VietTelex Dev"): bundle name and the
